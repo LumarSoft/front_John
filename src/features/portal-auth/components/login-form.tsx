@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BrandMark } from '@/src/components/brand-mark'
-import { loginClient, saveToken } from '@/src/services/portal-auth.service'
+import { loginClient, PasswordSetupRequiredError, saveToken } from '@/src/services/portal-auth.service'
 
 export function LoginForm() {
   const router = useRouter()
@@ -13,11 +13,14 @@ export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Set when the password typed was the document number: where the link to choose one was sent.
+  const [setupSent, setSetupSent] = useState<{ emailHint: string | null } | null>(null)
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    setSetupSent(null)
     setLoading(true)
 
     try {
@@ -32,7 +35,8 @@ export function LoginForm() {
         router.push('/portal/dashboard')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ocurrió un error')
+      if (err instanceof PasswordSetupRequiredError) setSetupSent({ emailHint: err.emailHint })
+      else setError(err instanceof Error ? err.message : 'Ocurrió un error')
     } finally {
       setLoading(false)
     }
@@ -95,6 +99,18 @@ export function LoginForm() {
             <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-[13px] text-red-600">{error}</div>
           )}
 
+          {setupSent && (
+            <div
+              role="status"
+              className="rounded-xl bg-ember-soft border border-ember-ring px-4 py-3 text-[13px] text-ink-2 leading-relaxed"
+            >
+              Por seguridad, el DNI ya no sirve como contraseña.{' '}
+              {setupSent.emailHint
+                ? `Te mandamos un mail a ${setupSent.emailHint} con un enlace para que elijas la tuya. Vale por una hora.`
+                : 'Escribinos por WhatsApp y te ayudamos a crear la tuya.'}
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={loading}
@@ -105,7 +121,10 @@ export function LoginForm() {
         </form>
 
         <p className="mt-6 text-center text-[12.5px] text-faint">
-          ¿Primera vez? Tu contraseña inicial es tu número de DNI.
+          ¿Primera vez o no recordás tu contraseña?{' '}
+          <Link href="/portal/crear-clave" className="font-semibold text-ink hover:underline">
+            Creala acá
+          </Link>
         </p>
       </div>
 

@@ -4,6 +4,8 @@ import type { NextRequest } from 'next/server'
 const PROTECTED_PREFIX = '/portal'
 const LOGIN_PATH = '/portal/login'
 const DASHBOARD_PATH = '/portal/dashboard'
+// Reached from the mailed link, before there is any session.
+const PASSWORD_SETUP_PATH = '/portal/crear-clave'
 
 function getTokenExp(token: string): number | null {
   const parts = token.split('.')
@@ -35,7 +37,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(DASHBOARD_PATH, request.url))
   }
 
-  if (isPortalRoute && !isLoginPage && !authenticated) {
+  if (isPortalRoute && !isLoginPage && pathname !== PASSWORD_SETUP_PATH && !authenticated) {
     const response = NextResponse.redirect(new URL(LOGIN_PATH, request.url))
     if (token) response.cookies.delete('portal_token')
     return response

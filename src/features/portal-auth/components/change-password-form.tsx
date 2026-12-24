@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { BrandMark } from '@/src/components/brand-mark'
-import { getToken, clearToken } from '@/src/services/portal-auth.service'
+import { getToken, clearToken, PASSWORD_IS_DOCUMENT_MESSAGE } from '@/src/services/portal-auth.service'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
@@ -43,8 +43,10 @@ export function ChangePasswordForm() {
       })
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(data.message ?? 'Error al cambiar la contraseña')
+        const data = (await res.json().catch(() => ({}))) as { code?: string }
+        throw new Error(
+          data.code === 'PASSWORD_IS_DOCUMENT' ? PASSWORD_IS_DOCUMENT_MESSAGE : 'No pudimos cambiar la contraseña.',
+        )
       }
 
       router.push('/portal/dashboard')

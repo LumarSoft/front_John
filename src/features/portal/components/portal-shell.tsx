@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { PortalSidebar } from './portal-sidebar'
 
 // Routes that render without the authenticated shell
-const NO_SHELL_ROUTES = ['/portal/login', '/portal/change-password']
+const NO_SHELL_ROUTES = ['/portal/login', '/portal/change-password', '/portal/crear-clave']
 
 export function PortalShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
